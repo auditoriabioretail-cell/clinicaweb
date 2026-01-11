@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Clinica {
+  id              String   @id @default(cuid())
+  nombre          String
+  direccion       String?
+  telefono        String?
+  email           String   @unique
+  sitioWeb        String?
+  especialidades  String?
+  numEmpleados    String?
+  plan            String   @default("free")
+  activo          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  usuarios        Usuario[]
+}
+
+model Usuario {
+  id              String   @id @default(cuid())
+  nombre          String
+  apellido        String
+  email           String   @unique
+  telefono        String?
+  cargo           String?
+  activo          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  clinicaId       String
+  clinica         Clinica  @relation(fields: [clinicaId], references: [id], onDelete: Cascade)
+}
+
+model Lead {
+  id              String   @id @default(cuid())
+  nombreCompleto  String
+  email           String   @unique
+  telefono        String?
+  nombreClinica   String
+  cargo           String?
+  numEmpleados    String?
+  mensaje         String?
+  origen          String   @default("web")
+  estado          String   @default("nuevo")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
